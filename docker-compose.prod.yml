@@ -1,0 +1,33 @@
+# Producción en Coolify (VPS 500 GB SSD) — Data / ML Platform (data.edmarod.com)
+# - Cero puertos publicados al host (Coolify/Traefik -> Cloudflare Tunnel)
+# - Volumen persistente /data en SSD local para Parquet particionado y modelo ML
+
+services:
+  data_platform:
+    image: ghcr.io/edimar-star/data-platform:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      PORT: "8000"
+      DATA_DIR: /data/parquet
+      MODEL_DIR: /data/models
+      ENABLE_LIVE_WEATHER: "true"
+      SQL_MAX_ROWS: "200"
+    expose:
+      - "8000"
+    volumes:
+      - data_platform_lake:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+          cpus: "1.0"
+
+volumes:
+  data_platform_lake:
