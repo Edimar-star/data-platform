@@ -20,6 +20,7 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 
 RUN pip install --no-cache-dir . \
+    && python -c "from data_platform.api.app import WEB_DIR; assert (WEB_DIR / 'index.html').exists(), f'Missing UI in {WEB_DIR}'" \
     && chown -R appuser:appuser /app
 
 USER appuser
