@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data / ML Platform — Wildfire, Climate & NDVI · edmarod.com</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>EDMAROD · DATA / ML PLATFORM</h1>
+        <p class="subtitle">Wildfire, Climate &amp; NDVI Lakehouse · DuckDB + Hive Parquet + scikit-learn</p>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <span id="manifest-pill" class="pill pill-info">Loading Parquet lake...</span>
+      <a href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
+      <a href="https://status.edmarod.com" target="_blank" rel="noopener">Status</a>
+      <a href="https://edmarod.com" target="_blank" rel="noopener">← Portfolio</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Global Filter Bar -->
+    <section class="filter-bar card">
+      <div class="filter-group">
+        <label for="filter-region">Ecosystem / Region</label>
+        <select id="filter-region">
+          <option value="all">All 6 Monitored Ecosystems</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-year-from">Year From</label>
+        <select id="filter-year-from">
+          <option value="2020" selected>2020</option>
+          <option value="2021">2021</option>
+          <option value="2022">2022</option>
+          <option value="2023">2023</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+          <option value="2026">2026</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-year-to">Year To</label>
+        <select id="filter-year-to">
+          <option value="2020">2020</option>
+          <option value="2021">2021</option>
+          <option value="2022">2022</option>
+          <option value="2023">2023</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-severity">Map Severity</label>
+        <select id="filter-severity">
+          <option value="all">All Severities</option>
+          <option value="extreme">Extreme (&ge;190 MW)</option>
+          <option value="high">High (115–189 MW)</option>
+          <option value="moderate">Moderate (55–114 MW)</option>
+          <option value="low">Low (&lt;55 MW)</option>
+        </select>
+      </div>
+      <div class="filter-meta">
+        <span id="query-latency-pill" class="pill pill-ok">DuckDB: -- ms</span>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi card">
+        <span class="kpi-label">Parquet Observations</span>
+        <strong id="kpi-obs" class="kpi-value">--</strong>
+        <span id="kpi-partitions" class="kpi-sub">-- partitions</span>
+      </div>
+      <div class="kpi card">
+        <span class="kpi-label">Fire Detections</span>
+        <strong id="kpi-fires" class="kpi-value text-amber">--</strong>
+        <span id="kpi-fire-rate" class="kpi-sub">--% detection rate</span>
+      </div>
+      <div class="kpi card">
+        <span class="kpi-label">Severe Events (High/Extreme)</span>
+        <strong id="kpi-severe" class="kpi-value text-rose">--</strong>
+        <span id="kpi-max-frp" class="kpi-sub">Max FRP: -- MW</span>
+      </div>
+      <div class="kpi card">
+        <span class="kpi-label">Mean Temp / Humidity</span>
+        <strong id="kpi-climate" class="kpi-value text-sky">--</strong>
+        <span class="kpi-sub">Daily surface weather</span>
+      </div>
+      <div class="kpi card">
+        <span class="kpi-label">Mean NDVI (Vegetation)</span>
+        <strong id="kpi-ndvi" class="kpi-value text-emerald">--</strong>
+        <span id="kpi-ndvi-anom" class="kpi-sub">Anomaly: --</span>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="map" role="tab">1. Geospatial Map</button>
+      <button class="tab" data-tab="charts" role="tab">2. Climate &amp; NDVI Trends</button>
+      <button class="tab" data-tab="ml" role="tab">3. ML Risk Simulator &amp; Model Card</button>
+      <button class="tab" data-tab="sql" role="tab">4. DuckDB SQL Explorer (Read-Only)</button>
+    </nav>
+
+    <!-- Panel 1: Map -->
+    <section id="panel-map" class="tab-panel active">
+      <div class="map-layout">
+        <div class="card map-card">
+          <div class="card-head">
+            <div>
+              <h2>Wildfire Hotspots (Top FRP Detections)</h2>
+              <p class="muted">Click any hotspot for climate, drought &amp; NDVI telemetry</p>
+            </div>
+            <div class="legend">
+              <span><i class="swatch sw-extreme"></i>Extreme</span>
+              <span><i class="swatch sw-high"></i>High</span>
+              <span><i class="swatch sw-moderate"></i>Moderate</span>
+              <span><i class="swatch sw-low"></i>Low</span>
+            </div>
+          </div>
+          <div id="map" class="map-canvas"></div>
+        </div>
+        <div class="card region-list-card">
+          <div class="card-head">
+            <h2>Ecosystem Summary</h2>
+            <span class="muted">Click to focus</span>
+          </div>
+          <div id="region-cards" class="region-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Charts -->
+    <section id="panel-charts" class="tab-panel">
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h2>Monthly Fire Detections vs. Temperature</h2>
+              <p class="muted">Aggregated live from Hive-partitioned Parquet via DuckDB</p>
+            </div>
+            <span id="ts-latency" class="pill pill-info">-- ms</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-fires-temp"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h2>Vegetation Index (NDVI) vs. Precipitation</h2>
+              <p class="muted">Drought stress depresses NDVI ahead of peak wildfire months</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-ndvi-precip"></canvas></div>
+        </div>
+        <div class="card chart-card chart-wide">
+          <div class="card-head">
+            <div>
+              <h2>Regional Fire Rate (%) vs. Mean NDVI</h2>
+              <p class="muted">Cross-ecosystem comparison across selected years</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-regions"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3: ML Simulator & Model Card -->
+    <section id="panel-ml" class="tab-panel">
+      <div class="ml-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Real-Time Wildfire Risk Simulator</h2>
+              <p class="muted">Live inference via HistGradientBoostingClassifier</p>
+            </div>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="btn-chip" data-preset="heatwave">🔥 Extreme Heatwave</button>
+            <button type="button" class="btn-chip" data-preset="windy">💨 Dry Wind Event</button>
+            <button type="button" class="btn-chip" data-preset="monsoon">🌧️ Wet Season</button>
+            <button type="button" class="btn-chip btn-accent" id="btn-live-weather">🌍 Fetch Live Weather</button>
+          </div>
+          <p id="live-weather-note" class="muted small-note"></p>
+          <form id="predict-form" class="slider-form">
+            <div class="slider-row">
+              <label>Temperature (°C) <strong id="val-temp">34.0</strong></label>
+              <input type="range" id="in-temp" min="-5" max="47" step="0.5" value="34" />
+            </div>
+            <div class="slider-row">
+              <label>Relative Humidity (%) <strong id="val-humidity">22.0</strong></label>
+              <input type="range" id="in-humidity" min="8" max="98" step="1" value="22" />
+            </div>
+            <div class="slider-row">
+              <label>Wind Speed (km/h) <strong id="val-wind">32.0</strong></label>
+              <input type="range" id="in-wind" min="2" max="80" step="1" value="32" />
+            </div>
+            <div class="slider-row">
+              <label>Precipitation (mm) <strong id="val-precip">0.0</strong></label>
+              <input type="range" id="in-precip" min="0" max="60" step="0.5" value="0" />
+            </div>
+            <div class="slider-row">
+              <label>Consecutive Drought Days <strong id="val-drought">28</strong></label>
+              <input type="range" id="in-drought" min="0" max="90" step="1" value="28" />
+            </div>
+            <div class="slider-row">
+              <label>Vegetation NDVI <strong id="val-ndvi">0.44</strong></label>
+              <input type="range" id="in-ndvi" min="0.08" max="0.92" step="0.02" value="0.44" />
+            </div>
+            <div class="slider-row">
+              <label>NDVI Anomaly <strong id="val-anomaly">-0.08</strong></label>
+              <input type="range" id="in-anomaly" min="-0.25" max="0.20" step="0.01" value="-0.08" />
+            </div>
+            <div class="slider-row">
+              <label>Calendar Month <strong id="val-month">8</strong></label>
+              <input type="range" id="in-month" min="1" max="12" step="1" value="8" />
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Prediction &amp; Factor Attribution</h2>
+              <p class="muted">Counterfactual sensitivity vs. neutral ecological baseline</p>
+            </div>
+            <span id="infer-latency" class="pill pill-info">-- ms</span>
+          </div>
+          <div class="gauge-box">
+            <div id="risk-score-circle" class="score-circle">
+              <span id="risk-score-val">--</span>
+              <small>/ 100</small>
+            </div>
+            <div>
+              <div id="risk-level-badge" class="risk-badge">--</div>
+              <p id="risk-prob-text" class="muted">Probability: --</p>
+            </div>
+          </div>
+          <h3 class="section-title">Top Contributing Factors</h3>
+          <div id="factor-bars" class="factor-list"></div>
+        </div>
+      </div>
+
+      <div class="card model-card-section">
+        <div class="card-head">
+          <div>
+            <h2>Model Card &amp; Temporal Holdout Evaluation</h2>
+            <p id="mc-split" class="muted">Loading validation metadata...</p>
+          </div>
+          <span id="mc-name" class="pill pill-ok">--</span>
+        </div>
+        <div class="mc-grid">
+          <div id="mc-metrics" class="mc-metrics"></div>
+          <div>
+            <h3 class="section-title">Permutation Feature Importance (Held-out Test)</h3>
+            <div id="mc-importance" class="factor-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 4: SQL Explorer -->
+    <section id="panel-sql" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Sandboxed DuckDB SQL Explorer</h2>
+            <p class="muted">Runs against <code>analytics.duckdb</code> with <code>read_only=true</code> &amp; <code>enable_external_access=false</code></p>
+          </div>
+          <span id="sql-latency" class="pill pill-ok">Ready</span>
+        </div>
+        <div id="sql-presets" class="preset-row"></div>
+        <div id="sql-tables" class="schema-row"></div>
+        <textarea id="sql-input" rows="7" spellcheck="false"></textarea>
+        <div class="sql-actions">
+          <button type="button" id="btn-run-sql" class="btn-primary">Run Query (Ctrl+Enter)</button>
+          <span id="sql-status" class="muted">Max 200 rows · SELECT / WITH only</span>
+        </div>
+        <div id="sql-error" class="alert-error hidden"></div>
+        <div class="table-wrap">
+          <table id="sql-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>edmarod.com Engineering Platform · Phase 6 · DuckDB + Hive-Partitioned Parquet (SSD) + scikit-learn</span>
+    <span>Deterministic geospatial demo dataset + optional Open-Meteo live weather · Zero secrets exposed</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

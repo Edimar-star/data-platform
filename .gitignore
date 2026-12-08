@@ -5,6 +5,14 @@
 *.pem
 *.key
 
+# Datos locales y artefactos generados (no subir datasets ni modelos a Git)
+data/
+models/
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.joblib
+
 # Python
 __pycache__/
 *.py[cod]
@@ -12,13 +20,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .ruff_cache/
-
-# Node / Frontend
-node_modules/
-dist/
-build/
-.next/
-.expo/
+*.egg-info/
 
 # Sistema / IDE
 .DS_Store
