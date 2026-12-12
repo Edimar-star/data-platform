@@ -3,25 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Data / ML Platform — Wildfire, Climate & NDVI · edmarod.com</title>
+  <title>edmarod.com / Data &amp; ML Lakehouse — Wildfire, Climate &amp; NDVI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="dot"></span>
+      <span class="brand-badge">ER</span>
       <div>
-        <h1>EDMAROD · DATA / ML PLATFORM</h1>
-        <p class="subtitle">Wildfire, Climate &amp; NDVI Lakehouse · DuckDB + Hive Parquet + scikit-learn</p>
+        <h1>edmarod.com<span class="brand-slash">/</span>Data &amp; ML Lakehouse</h1>
+        <p class="subtitle">Wildfire, Climate &amp; NDVI · DuckDB + Hive Parquet + scikit-learn</p>
       </div>
     </div>
-    <nav class="nav-links">
-      <span id="manifest-pill" class="pill pill-info">Loading Parquet lake...</span>
-      <a href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
-      <a href="https://status.edmarod.com" target="_blank" rel="noopener">Status</a>
-      <a href="https://edmarod.com" target="_blank" rel="noopener">← Portfolio</a>
+    <nav class="eco-nav" aria-label="Ecosystem navigation">
+      <a href="https://edmarod.com">Portfolio</a>
+      <a href="https://docs.edmarod.com">Docs</a>
+      <a href="https://excel.edmarod.com">Excel</a>
+      <a href="/" class="is-active">Data</a>
+      <a href="https://support.edmarod.com">Support</a>
     </nav>
+    <div class="nav-links">
+      <span id="manifest-pill" class="pill pill-ok">Loading Parquet lake...</span>
+      <a href="/docs" target="_blank" rel="noopener">Swagger ↗</a>
+      <a href="https://status.edmarod.com" target="_blank" rel="noopener">Status ↗</a>
+    </div>
   </header>
 
   <main class="container">

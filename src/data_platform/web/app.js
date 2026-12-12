@@ -73,7 +73,7 @@ function initTabs() {
 
 function initMap() {
   state.map = L.map("map", { center: [12, -55], zoom: 2, minZoom: 2, worldCopyJump: true });
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
     attribution: "&copy; OpenStreetMap &copy; CARTO",
     subdomains: "abcd",
     maxZoom: 14,
@@ -191,8 +191,8 @@ function renderCharts(series, regions) {
   const precip = series.map((s) => s.avg_precip_mm);
 
   const commonScale = {
-    ticks: { color: "#94a3b8", maxTicksLimit: 10 },
-    grid: { color: "rgba(148,163,184,0.1)" },
+    ticks: { color: "#6b7280", maxTicksLimit: 10 },
+    grid: { color: "rgba(107,114,128,0.14)" },
   };
 
   if (state.charts.firesTemp) state.charts.firesTemp.destroy();
@@ -201,14 +201,14 @@ function renderCharts(series, regions) {
     data: {
       labels,
       datasets: [
-        { label: "Fire Detections", data: fires, backgroundColor: "rgba(249,115,22,0.55)", yAxisID: "y" },
-        { label: "Avg Temp (°C)", data: temps, type: "line", borderColor: "#38bdf8", tension: 0.3, pointRadius: 0, yAxisID: "y1" },
+        { label: "Fire Detections", data: fires, backgroundColor: "rgba(194,65,12,0.65)", yAxisID: "y" },
+        { label: "Avg Temp (°C)", data: temps, type: "line", borderColor: "#1e3a5f", tension: 0.3, pointRadius: 0, yAxisID: "y1" },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: "#e2e8f0" } } },
+      plugins: { legend: { labels: { color: "#1f2937" } } },
       scales: {
         x: commonScale,
         y: { ...commonScale, position: "left" },
@@ -223,14 +223,14 @@ function renderCharts(series, regions) {
     data: {
       labels,
       datasets: [
-        { label: "Mean NDVI", data: ndvi, borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.12)", fill: true, tension: 0.3, pointRadius: 0, yAxisID: "y" },
-        { label: "Avg Precip (mm/d)", data: precip, type: "bar", backgroundColor: "rgba(56,189,248,0.4)", yAxisID: "y1" },
+        { label: "Mean NDVI", data: ndvi, borderColor: "#059669", backgroundColor: "rgba(5,150,105,0.12)", fill: true, tension: 0.3, pointRadius: 0, yAxisID: "y" },
+        { label: "Avg Precip (mm/d)", data: precip, type: "bar", backgroundColor: "rgba(30,58,95,0.45)", yAxisID: "y1" },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: "#e2e8f0" } } },
+      plugins: { legend: { labels: { color: "#1f2937" } } },
       scales: {
         x: commonScale,
         y: { ...commonScale, position: "left", min: 0, max: 1 },
@@ -245,14 +245,14 @@ function renderCharts(series, regions) {
     data: {
       labels: regions.map((r) => r.region_label),
       datasets: [
-        { label: "Fire Rate (%)", data: regions.map((r) => r.fire_rate_pct), backgroundColor: "rgba(239,68,68,0.7)", yAxisID: "y" },
-        { label: "Mean NDVI", data: regions.map((r) => r.avg_ndvi), backgroundColor: "rgba(34,197,94,0.7)", yAxisID: "y1" },
+        { label: "Fire Rate (%)", data: regions.map((r) => r.fire_rate_pct), backgroundColor: "rgba(194,65,12,0.75)", yAxisID: "y" },
+        { label: "Mean NDVI", data: regions.map((r) => r.avg_ndvi), backgroundColor: "rgba(5,150,105,0.75)", yAxisID: "y1" },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: "#e2e8f0" } } },
+      plugins: { legend: { labels: { color: "#1f2937" } } },
       scales: {
         x: commonScale,
         y: { ...commonScale, position: "left" },
